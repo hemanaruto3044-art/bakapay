@@ -1,0 +1,17 @@
+{
+  "name": "BakaPay",
+  "short_name": "BakaPay",
+  "description": "BakaPay - High-end Fintech Rewards & Investments",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2ecc71",
+  "icons": [
+    {
+      "src": "https://i.ibb.co/LX63Kydz/file-00000000089071fab5d14781f8b43673.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "bakapay",
+  "description": "A high-end fintech application for payment rewards, investments, and teammate commissions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

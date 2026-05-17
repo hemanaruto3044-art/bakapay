@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and financial metrics",
+      "type": "object",
+      "properties": {
+        "phoneNumber": { "type": "string" },
+        "balance": { "type": "number" },
+        "todayReceived": { "type": "number" },
+        "todayBuy": { "type": "number" },
+        "teamCommission": { "type": "number" },
+        "upiId": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "referredBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phoneNumber", "balance", "referralCode", "createdAt"]
+    },
+    "InvestmentPlan": {
+      "title": "Investment Plan",
+      "description": "Available investment tiers",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "price": { "type": "number" },
+        "profitPercent": { "type": "number" },
+        "extraReward": { "type": "string" }
+      },
+      "required": ["title", "price", "profitPercent"]
+    },
+    "Deposit": {
+      "title": "Deposit",
+      "description": "A deposit request (Buy History)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "amount": { "type": "number" },
+        "utrNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "success", "rejected"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "amount", "utrNumber", "status", "timestamp"]
+    },
+    "Withdrawal": {
+      "title": "Withdrawal",
+      "description": "A withdrawal request (Sell History)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "amount": { "type": "number" },
+        "bankDetails": { "type": "object" },
+        "status": { "type": "string", "enum": ["pending", "success", "rejected"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "amount", "bankDetails", "status", "timestamp"]
+    },
+    "SystemConfig": {
+      "title": "System Config",
+      "description": "Global admin settings and contact links",
+      "type": "object",
+      "properties": {
+        "adminBankDetails": { "type": "object" },
+        "telegramLink": { "type": "string" },
+        "whatsappLink": { "type": "string" },
+        "customerServiceUrl": { "type": "string" },
+        "minSellLimit": { "type": "number" },
+        "maxSellLimit": { "type": "number" },
+        "usdtRatio": { "type": "number" },
+        "inrBonusRatio": { "type": "string" }
+      }
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Admin user identification",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Users collection"
+    },
+    "investment_plans/{planId}": {
+      "schema": "InvestmentPlan",
+      "description": "Investment plans"
+    },
+    "deposits/{depositId}": {
+      "schema": "Deposit",
+      "description": "Deposit requests"
+    },
+    "withdrawals/{withdrawalId}": {
+      "schema": "Withdrawal",
+      "description": "Withdrawal requests"
+    },
+    "system_config/settings": {
+      "schema": "SystemConfig",
+      "description": "System settings"
+    },
+    "admins/{adminId}": {
+      "schema": "Admin",
+      "description": "List of admins"
+    }
+  }
+}
