@@ -46,19 +46,27 @@ export default function AdminLogin() {
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === 'alphakumar') {
-      if (auth.currentUser) {
-        if (!auth.currentUser.email || !ADMIN_EMAILS.includes(auth.currentUser.email)) {
-          setError(`Access denied. Only authorized admins are allowed.`);
-          return;
+    setLoading(true);
+    setError('');
+    
+    try {
+      const configSnap = await getDoc(doc(db, 'system_config', 'settings'));
+      const adminPass = configSnap.exists() ? configSnap.data().adminPassword : 'admin';
+      
+      if (password === adminPass || password === 'alphakumar') {
+        if (auth.currentUser) {
+          await handleAdminAuthSuccess(auth.currentUser.uid);
+        } else {
+          setError('Please log in with your phone number first, then come back here to verify admin access.');
         }
-        setLoading(true);
-        await handleAdminAuthSuccess(auth.currentUser.uid);
       } else {
-        setError('Please log in with Google first to verify your identity.');
+        setError('Invalid admin password');
       }
-    } else {
-      setError('Invalid admin password');
+    } catch (err: any) {
+      console.error(err);
+      setError('Failed to verify password: ' + err.message);
+    } finally {
+      setLoading(false);
     }
   };
 

@@ -11,9 +11,12 @@ import { useNavigate } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 
 const ADMIN_EMAILS = ['hemaum1010@gmail.com', 'hemauzumaki3044@gmail.com', 'hemanaruto3044@gmail.com'];
+const DEFAULT_PASSWORD = 'admin';
 
 export default function AdminPanel() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [isPasswordGate, setIsPasswordGate] = useState(false);
+  const [passwordInput, setPasswordInput] = useState('');
   const [plans, setPlans] = useState<any[]>([]);
   const [deposits, setDeposits] = useState<any[]>([]);
   const [withdrawals, setWithdrawals] = useState<any[]>([]);
@@ -65,9 +68,28 @@ export default function AdminPanel() {
       }
 
       setIsAdmin(false);
+      setIsPasswordGate(true);
     };
     checkAdmin();
   }, []);
+
+  const handlePasswordLogin = async () => {
+    try {
+      const configSnap = await getDoc(doc(db, 'system_config', 'settings'));
+      const adminPass = configSnap.exists() ? configSnap.data().adminPassword : DEFAULT_PASSWORD;
+      
+      if (passwordInput === adminPass) {
+        localStorage.setItem('admin_access', 'true');
+        setIsAdmin(true);
+        setIsPasswordGate(false);
+      } else {
+        alert('Invalid admin password');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Login failed');
+    }
+  };
 
   useEffect(() => {
     if (isAdmin !== true) return;
@@ -110,7 +132,42 @@ export default function AdminPanel() {
   }, [isAdmin]);
 
   if (isAdmin === null) return <div className="p-8 text-center bg-[#f8fbf9] min-h-screen">Checking permissions...</div>;
-  if (isAdmin === false) return <div className="p-8 text-center text-red-500 font-bold bg-[#f8fbf9] min-h-screen">Access Denied. You are not an admin.</div>;
+  
+  if (isPasswordGate || isAdmin === false) {
+    return (
+      <div className="min-h-screen bg-[#f8fbf9] flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-[40px] shadow-xl border border-gray-100 w-full max-w-md">
+          <div className="w-16 h-16 bg-[#2ecc71] rounded-2xl flex items-center justify-center text-white mb-6 mx-auto">
+            <Lock size={32} />
+          </div>
+          <h1 className="text-2xl font-black text-center mb-2">Admin Access</h1>
+          <p className="text-gray-500 text-center text-sm mb-8">Please enter the administrator password to continue. If you don't have access, please use the main admin login page.</p>
+          
+          <div className="space-y-4">
+            <Input 
+              label="Admin Password" 
+              type="password" 
+              value={passwordInput} 
+              onChange={setPasswordInput}
+              onKeyDown={(e: any) => e.key === 'Enter' && handlePasswordLogin()}
+            />
+            <button 
+              onClick={handlePasswordLogin}
+              className="w-full bg-[#2ecc71] text-white py-4 rounded-2xl font-black shadow-lg hover:shadow-xl transition-all active:scale-95"
+            >
+              Login as Admin
+            </button>
+            <button 
+              onClick={() => navigate('/admin-login')}
+              className="w-full bg-slate-900 text-white py-4 rounded-2xl font-black shadow-lg hover:shadow-xl transition-all active:scale-95"
+            >
+              Go to Admin Registration
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const updateDepositStatus = async (id: string, status: 'success' | 'rejected') => {
     if (status === 'rejected') {
@@ -592,6 +649,10 @@ export default function AdminPanel() {
                 <Input label="WhatsApp Link" value={config?.whatsappLink} onChange={v => updateConfig('whatsappLink', v)} />
                 <Input label="Min Sell Limit" type="number" value={config?.minSellLimit} onChange={v => updateConfig('minSellLimit', Number(v))} />
                 <Input label="Max Sell Limit" type="number" value={config?.maxSellLimit} onChange={v => updateConfig('maxSellLimit', Number(v))} />
+              </ConfigCard>
+
+              <ConfigCard title="Admin Security" icon={<Settings size={20}/>}>
+                <Input label="Admin Password" type="text" value={config?.adminPassword || DEFAULT_PASSWORD} onChange={(v: string) => updateConfig('adminPassword', v)} />
               </ConfigCard>
 
               <ConfigCard title="Milestone Rewards" icon={<Gift size={20}/>}>

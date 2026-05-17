@@ -18,6 +18,8 @@ export function getAuthErrorMessage(errorCode: string): string {
       return 'Too many failed attempts. Access has been temporarily disabled.';
     case 'auth/network-request-failed':
       return 'Network error. Please check your internet connection.';
+    case 'auth/unauthorized-domain':
+      return 'Unauthorized Domain: Access your Firebase Console (Authentication > Settings > Authorized domains) and add the current domain to the list.';
     case 'auth/invalid-credential':
       return 'Invalid phone number or password.';
     default:
